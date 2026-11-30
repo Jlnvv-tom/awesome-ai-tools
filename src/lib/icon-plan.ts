@@ -1,3 +1,4 @@
+import { publicPath } from '@/i18n/config';
 import { colorTone } from '@/lib/color';
 import { getIconFallback, getIconUrl } from '@/lib/icon';
 import type { IconStyle } from '@/lib/icon-style';
@@ -72,7 +73,9 @@ export function resolveIconPlan({
   const fallbackUrl = getIconFallback(name, color);
 
   if (iconSource === 'favicon' && faviconUrl) {
-    return { sources: [{ url: faviconUrl, mode: 'img' }], fallbackUrl };
+    // 生成本地图标路径时统一注入部署子路径（GitHub Pages 项目站点），
+    // 否则 <img src="/icons/..."> 在 /<repo>/ 下会 404 并显示为破损图片
+    return { sources: [{ url: publicPath(faviconUrl), mode: 'img' }], fallbackUrl };
   }
 
   if (iconSource === 'initial') {
