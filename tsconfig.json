@@ -32,10 +32,11 @@
     "**/*.tsx",
     ".next-build/types/**/*.ts",
     ".next-m5verify/types/**/*.ts",
+    ".next-m6verify/types/**/*.ts",
     ".next-verify/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-m6verify/types/**/*.ts"
+    ".next-ghcheck/types/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

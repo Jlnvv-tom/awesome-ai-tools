@@ -5,6 +5,8 @@ import { getStats } from '@/lib/sites';
 export const alt = 'Awesome AI Tool · AI 工具导航';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
+/** 静态导出要求在构建期生成 OG 图片（见 docs/adr/0011） */
+export const dynamic = 'force-static';
 
 export default async function Image() {
   const stats = getStats();

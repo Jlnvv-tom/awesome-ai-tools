@@ -77,15 +77,15 @@ pnpm dev
 
 ## 技术栈
 
-| 层    | 选型                                                   |
-| ----- | ------------------------------------------------------ |
-| 框架  | Next.js 15（App Router）+ React 19 + TypeScript strict |
-| 样式  | Tailwind CSS 3.4 + shadcn/ui（CSS 变量设计令牌）       |
-| 图标  | `@lobehub/icons` 元数据 + 静态 SVG CDN                 |
-| 检索  | Fuse.js（索引按需加载，不进首屏 JS）                   |
-| 校验  | Zod（schema 即规范）                                   |
-| 质量  | ESLint、Prettier、Husky、Commitlint、Vitest            |
-| CI/CD | GitHub Actions + Vercel（PR 预览 + 生产）              |
+| 层    | 选型                                                       |
+| ----- | ---------------------------------------------------------- |
+| 框架  | Next.js 15（App Router）+ React 19 + TypeScript strict     |
+| 样式  | Tailwind CSS 3.4 + shadcn/ui（CSS 变量设计令牌）           |
+| 图标  | `@lobehub/icons` 元数据 + 静态 SVG CDN                     |
+| 检索  | Fuse.js（索引按需加载，不进首屏 JS）                       |
+| 校验  | Zod（schema 即规范）                                       |
+| 质量  | ESLint、Prettier、Husky、Commitlint、Vitest                |
+| CI/CD | GitHub Actions（校验 + Pages 镜像）+ Vercel（预览 + 生产） |
 
 ## 数据模型
 
@@ -145,7 +145,7 @@ data/sites/*.json（人工维护的覆盖项）───────────
 
 - 任何字段变更必须同步 `docs/spec/10-data-model.md`、`src/types/site.ts`、`src/data/schema.ts`；
 - `pnpm validate:data` 是 CI 强制门禁，脏数据无法合入；
-- 关键决策以 ADR 形式记录在 [`docs/adr/`](./docs/adr/)（图标渲染、数据分层、部署方案）。
+- 关键决策以 ADR 形式记录在 [`docs/adr/`](./docs/adr/)（图标渲染、数据分层、部署与分类方案）。
 
 完整的流程、术语表与变更流程见 [`docs/spec/00-overview.md`](./docs/spec/00-overview.md)。
 
@@ -159,10 +159,18 @@ data/sites/*.json（人工维护的覆盖项）───────────
 
 提交信息请遵循 [Conventional Commits](https://www.conventionalcommits.org/)，数据类变更推荐使用 `data:` 前缀。
 
+## 部署
+
+| 环境                  | 说明                                                                                                                       |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 主站（Vercel）        | 完整功能，含开放 API `/api/sites`、`/api/categories`                                                                       |
+| Cloudflare Pages 镜像 | master 推送自动部署；未配置 secrets 时工作流自动跳过                                                                       |
+| GitHub Pages 镜像     | 纯静态镜像，首页/分类/详情/搜索/RSS/sitemap 可用，开放 API 降级；配置见 [ADR 0011](./docs/adr/0011-github-pages-mirror.md) |
+
 ## 路线图
 
-近期计划包括：Cloudflare Pages 镜像部署、多语言（中/英）、工具热度榜与收藏夹（本地存储）、
-数据贡献看板。完整规划见 [ROADMAP.md](./ROADMAP.md)。
+已完成 M1–M6：基础架构、数据完善、体验增强、生态与国际化、收录扩容、分类两级化。
+当前重点是收录量向 1000+ 扩量与数据时效性。完整规划见 [ROADMAP.md](./ROADMAP.md)。
 
 ## 许可证与版权
 

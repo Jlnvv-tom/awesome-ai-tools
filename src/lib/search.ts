@@ -1,5 +1,6 @@
 import Fuse, { type IFuseOptions } from 'fuse.js';
 
+import { publicPath } from '@/i18n/config';
 import type { SearchDoc } from '@/types/site';
 
 /** 客户端检索：索引按需 fetch，不进入首屏 JS */
@@ -19,7 +20,7 @@ let docsPromise: Promise<SearchDoc[]> | null = null;
 
 export function loadSearchDocs(): Promise<SearchDoc[]> {
   if (!docsPromise) {
-    docsPromise = fetch('/api/search-index')
+    docsPromise = fetch(publicPath('/api/search-index'))
       .then((response) => {
         if (!response.ok) throw new Error(`搜索索引加载失败：HTTP ${response.status}`);
         return response.json() as Promise<SearchDoc[]>;

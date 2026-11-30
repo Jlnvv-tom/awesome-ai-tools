@@ -1,0 +1,90 @@
+name: GitHub Pages
+
+# 纯静态镜像：首页、分类页、详情页、搜索、RSS、sitemap 全部可用；
+# Edge Runtime 的动态 API（/api/sites、/api/categories）不在本镜像提供。
+# 部署前请在仓库 Settings → Pages → Build and deployment 将 Source 设为 GitHub Actions。
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  # 不取消进行中的部署，避免 GitHub Pages 环境出现竞态
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 构建静态站点
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: 静态导出适配
+        run: |
+          # GitHub Pages 只托管静态文件，不支持 Edge Runtime 与动态 Route Handler。
+          # 这两个 API 在主站（Vercel）与 Cloudflare Pages 镜像上仍正常提供。
+          rm -rf src/app/api/sites src/app/api/categories
+
+          # 生成文件已入库，这里重新生成可防止上游数据变动后出现陈旧索引。
+          pnpm build:search
+          pnpm build:contributors
+
+      - name: 构建静态产物
+        run: pnpm build
+        env:
+          # 设置独立 distDir：自定义 distDir 下静态产物直接输出在该目录（而非 out/），
+          # 这样上传路径明确且不会把 server 产物混进 Pages 站点。
+          NEXT_DIST_DIR: .next-ghpages
+          GITHUB_PAGES: '1'
+          # 项目站点部署在 username.github.io/<repo>/ 子路径下；
+          # 使用自定义域名时可在 Repository variables 中设置 GITHUB_PAGES_BASE_PATH 为空字符串。
+          NEXT_PUBLIC_BASE_PATH: ${{ vars.GITHUB_PAGES_BASE_PATH || format('/{0}', github.event.repository.name) }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
+
+      - name: 写入自定义域名（如已配置）
+        if: ${{ vars.GITHUB_PAGES_CNAME != '' }}
+        run: printf '%s\n' '${{ vars.GITHUB_PAGES_CNAME }}' > .next-ghpages/CNAME
+
+      - name: 校验静态产物
+        run: |
+          test -f .next-ghpages/index.html
+          test -f .next-ghpages/rss.xml
+          test -f .next-ghpages/sitemap.xml
+          test -f .next-ghpages/api/search-index
+          test -f .next-ghpages/icons/metaso.png
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .next-ghpages
+
+  deploy:
+    name: 部署到 GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

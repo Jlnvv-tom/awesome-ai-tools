@@ -5,6 +5,20 @@
  * 所有内部跳转必须经 `localePath()` 生成，避免语言切换后跳转错乱。
  */
 
+/**
+ * 部署子路径前缀。
+ *
+ * GitHub Pages 项目站点位于 `username.github.io/<repo>/`，工作流会注入
+ * `NEXT_PUBLIC_BASE_PATH`。`next/link` 会自动处理 basePath，但原生 `<a>` 与
+ * `fetch()` 不会，站内静态资源路径必须经 `publicPath()` 生成（见 ADR 0011）。
+ */
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+
+/** 为站内静态资源（RSS、搜索索引等）补上部署子路径 */
+export function publicPath(path: string): string {
+  return `${BASE_PATH}${path}`;
+}
+
 export const LOCALES = ['zh', 'en'] as const;
 
 export type Locale = (typeof LOCALES)[number];

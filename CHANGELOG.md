@@ -116,3 +116,9 @@
 - `getCategoriesWithCount` 的一级分类计数改为聚合值，与分类页展示口径一致
 - 「看看其他分类」区块只列一级分类，避免二级分类灌满
 - 迁移 98 条钉死分类的条目；示范录入 8 条真实工具（收录量 328 → 336，自主收录 14 条）
+
+### Added（GitHub Pages 镜像）
+
+- 新增 `.github/workflows/github-pages.yml`：官方 `actions/deploy-pages` 部署，支持自定义域名与部署子路径配置
+- 静态导出适配：`GITHUB_PAGES=1` 构建开关、metadata 路由静态化、`publicPath()` 修正子路径下的 RSS 与搜索索引引用
+- ADR 0011 记录 GitHub Pages 静态镜像的技术约束、配置变量与备选方案

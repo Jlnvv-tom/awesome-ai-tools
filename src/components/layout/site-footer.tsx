@@ -1,7 +1,7 @@
 import { Github, Heart, Rss } from 'lucide-react';
 import Link from 'next/link';
 
-import { DEFAULT_LOCALE, localePath, type Locale } from '@/i18n/config';
+import { DEFAULT_LOCALE, localePath, publicPath, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 
 const REPO = 'https://github.com/Jlnvv-tom/awesome-ai-tools';
@@ -59,7 +59,7 @@ export function SiteFooter({ total, locale = DEFAULT_LOCALE }: { total: number; 
             {dict.about}
           </Link>
           <a
-            href="/rss.xml"
+            href={publicPath('/rss.xml')}
             className="inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-primary"
           >
             <Rss className="h-3.5 w-3.5 text-accent" />
